@@ -169,3 +169,46 @@ class PowerUp:
     @property
     def rect(self):
         return pygame.Rect(self.x - 12, self.y - 12, 24, 24)
+
+    def update(self):
+        self.y += 2.5
+
+    def draw(self):
+        color = {"shield": PURPLE, "rapid": YELLOW, "multi": GREEN, "life": RED}[self.kind]
+        pygame.draw.rect(screen, color, self.rect, border_radius=6)
+        letter = {"shield": "S", "rapid": "R", "multi": "M", "life": "+"}[self.kind]
+        txt = font.render(letter, True, BLACK)
+        screen.blit(txt, txt.get_rect(center=self.rect.center))
+
+
+class Particle:
+    def __init__(self, x, y, color):
+        self.x, self.y = x, y
+        angle = random.uniform(0, 6.28)
+        speed = random.uniform(1, 5)
+        self.vx = math.cos(angle) * speed
+        self.vy = math.sin(angle) * speed
+        self.life = 25
+        self.color = color
+
+    def update(self):
+        self.x += self.vx
+        self.y += self.vy
+        self.life -= 1
+
+    def draw(self):
+        if self.life > 0:
+            pygame.draw.circle(screen, self.color, (int(self.x), int(self.y)), max(1, self.life // 6))
+
+
+def spawn_wave(level):
+    enemies = []
+    rows = min(2 + level // 2, 5)
+    cols = 6
+    for r in range(rows):
+        for c in range(cols):
+            kind = "tough" if (level >= 3 and random.random() < 0.2) else "basic"
+            x = 50 + c * 65
+            y = -40 - r * 60
+            enemies.append(Enemy(x, y, kind))
+    return enemies
