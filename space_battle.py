@@ -85,3 +85,42 @@ class Bullet:
         self.x, self.y, self.vy = x, y, vy
         self.color = color
         self.enemy = enemy
+
+    @property
+    def rect(self):
+        return pygame.Rect(self.x - 3, self.y - 8, 6, 16)
+
+    def update(self):
+        self.y += self.vy
+
+    def draw(self):
+        pygame.draw.rect(screen, self.color, self.rect, border_radius=3)
+
+
+class Enemy:
+    def __init__(self, x, y, kind="basic"):
+        self.x, self.y = x, y
+        self.kind = kind
+        self.w, self.h = 34, 28
+        self.hp = 3 if kind == "tough" else 1
+        self.t = random.uniform(0, 6.28)
+        self.base_x = x
+        self.shoot_cd = random.randint(60, 160)
+
+    @property
+    def rect(self):
+        return pygame.Rect(self.x - self.w // 2, self.y - self.h // 2, self.w, self.h)
+
+    def update(self, speed):
+        self.t += 0.05
+        self.y += speed
+        self.x = self.base_x + math.sin(self.t) * 25
+        self.shoot_cd -= 1
+
+    def draw(self):
+        color = RED if self.kind == "basic" else PURPLE
+        pygame.draw.circle(screen, color, (int(self.x), int(self.y)), self.w // 2)
+        pygame.draw.circle(screen, WHITE, (int(self.x), int(self.y)), self.w // 2, width=2)
+        eye_y = int(self.y) + 4
+        pygame.draw.circle(screen, BLACK, (int(self.x) - 7, eye_y), 3)
+        pygame.draw.circle(screen, BLACK, (int(self.x) + 7, eye_y), 3)
