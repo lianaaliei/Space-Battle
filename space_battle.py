@@ -212,3 +212,45 @@ def spawn_wave(level):
             y = -40 - r * 60
             enemies.append(Enemy(x, y, kind))
     return enemies
+
+
+def show_text_center(text, font_obj, color, y_offset=0):
+    surf = font_obj.render(text, True, color)
+    rect = surf.get_rect(center=(WIDTH // 2, HEIGHT // 2 + y_offset))
+    screen.blit(surf, rect)
+
+
+def start_screen():
+    while True:
+        screen.fill(BLACK)
+        draw_stars()
+        update_stars()
+        show_text_center("جنگ فضایی 🚀", big_font, CYAN, -80)
+        show_text_center("چپ/راست: حرکت    Space: شلیک", font, WHITE, -10)
+        show_text_center("پاورآپ‌ها رو بگیر و باس رو شکست بده!", font, YELLOW, 30)
+        show_text_center("برای شروع Space بزن", font, GREEN, 90)
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit(); sys.exit()
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                return
+        clock.tick(60)
+
+
+def game_over_screen(score, win):
+    while True:
+        screen.fill(BLACK)
+        draw_stars()
+        title = "بردی! 🏆" if win else "باختی! 💥"
+        color = GREEN if win else RED
+        show_text_center(title, big_font, color, -40)
+        show_text_center(f"امتیاز: {score}", font, WHITE, 20)
+        show_text_center("Space برای شروع دوباره", font, YELLOW, 60)
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit(); sys.exit()
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                return
+        clock.tick(60)
