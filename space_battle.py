@@ -124,3 +124,48 @@ class Enemy:
         eye_y = int(self.y) + 4
         pygame.draw.circle(screen, BLACK, (int(self.x) - 7, eye_y), 3)
         pygame.draw.circle(screen, BLACK, (int(self.x) + 7, eye_y), 3)
+
+
+class Boss:
+    def __init__(self, level):
+        self.w, self.h = 160, 80
+        self.x = WIDTH // 2 - self.w // 2
+        self.y = -100
+        self.max_hp = 60 + level * 20
+        self.hp = self.max_hp
+        self.dir = 1
+        self.t = 0
+        self.shoot_cd = 40
+
+    @property
+    def rect(self):
+        return pygame.Rect(self.x, self.y, self.w, self.h)
+
+    def update(self):
+        self.t += 1
+        if self.y < 60:
+            self.y += 2
+        else:
+            self.x += self.dir * 3
+            if self.x <= 0 or self.x + self.w >= WIDTH:
+                self.dir *= -1
+        self.shoot_cd -= 1
+
+    def draw(self):
+        pygame.draw.rect(screen, PURPLE, self.rect, border_radius=14)
+        pygame.draw.rect(screen, WHITE, self.rect, width=3, border_radius=14)
+        pygame.draw.circle(screen, RED, (int(self.x + 40), int(self.y + 35)), 12)
+        pygame.draw.circle(screen, RED, (int(self.x + self.w - 40), int(self.y + 35)), 12)
+        bar_w = self.w
+        ratio = max(0, self.hp / self.max_hp)
+        pygame.draw.rect(screen, GRAY, (self.x, self.y - 14, bar_w, 8))
+        pygame.draw.rect(screen, GREEN, (self.x, self.y - 14, bar_w * ratio, 8))
+
+
+class PowerUp:
+    def __init__(self, x, y, kind):
+        self.x, self.y, self.kind = x, y, kind
+
+    @property
+    def rect(self):
+        return pygame.Rect(self.x - 12, self.y - 12, 24, 24)
