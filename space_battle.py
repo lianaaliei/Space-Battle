@@ -254,3 +254,43 @@ def game_over_screen(score, win):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                 return
         clock.tick(60)
+
+
+def main():
+    start_screen()
+    while True:
+        player = Player()
+        bullets = []
+        enemy_bullets = []
+        powerups = []
+        particles = []
+        level = 1
+        enemies = spawn_wave(level)
+        boss = None
+        score = 0
+        running = True
+
+        while running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit(); sys.exit()
+
+            keys = pygame.key.get_pressed()
+            player.move(keys)
+            if player.cooldown > 0:
+                player.cooldown -= 1
+            if keys[pygame.K_SPACE] and player.cooldown == 0:
+                cx = player.x + player.w // 2
+                if player.multi > 0:
+                    bullets.append(Bullet(cx - 14, player.y, -10))
+                    bullets.append(Bullet(cx, player.y, -10))
+                    bullets.append(Bullet(cx + 14, player.y, -10))
+                else:
+                    bullets.append(Bullet(cx, player.y, -10))
+                player.cooldown = 6 if player.rapid > 0 else 14
+
+            if player.shield > 0: player.shield -= 1
+            if player.rapid > 0: player.rapid -= 1
+            if player.multi > 0: player.multi -= 1
+
+            update_stars()
