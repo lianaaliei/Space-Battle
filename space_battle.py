@@ -294,3 +294,47 @@ def main():
             if player.multi > 0: player.multi -= 1
 
             update_stars()
+
+            for b in bullets[:]:
+                b.update()
+                if b.y < -20:
+                    bullets.remove(b)
+
+            for b in enemy_bullets[:]:
+                b.update()
+                if b.y > HEIGHT + 20:
+                    enemy_bullets.remove(b)
+
+            speed = 0.6 + level * 0.1
+            if boss is None:
+                for e in enemies[:]:
+                    e.update(speed)
+                    if e.shoot_cd <= 0 and random.random() < 0.02:
+                        enemy_bullets.append(Bullet(e.x, e.y, 5, RED, enemy=True))
+                        e.shoot_cd = random.randint(80, 160)
+                    if e.y > HEIGHT + 30:
+                        enemies.remove(e)
+
+                if not enemies:
+                    if level % 3 == 0:
+                        boss = Boss(level)
+                    else:
+                        level += 1
+                        enemies = spawn_wave(level)
+            else:
+                boss.update()
+                if boss.shoot_cd <= 0:
+                    for offset in (-40, 0, 40):
+                        enemy_bullets.append(Bullet(boss.x + boss.w // 2 + offset, boss.y + boss.h, 6, RED, enemy=True))
+                    boss.shoot_cd = random.randint(50, 90)
+
+            for p in powerups[:]:
+                p.update()
+                if p.y > HEIGHT + 20:
+                    powerups.remove(p)
+                elif p.rect.colliderect(player.rect):
+                    if p.kind == "shield": player.shield = 300
+                    elif p.kind == "rapid": player.rapid = 300
+                    elif p.kind == "multi": player.multi = 300
+                    elif p.kind == "life": player.lives += 1
+                    powerups.remove(p)
