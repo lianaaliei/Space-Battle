@@ -385,3 +385,38 @@ def main():
                             particles.append(Particle(player.x + player.w/2, player.y, CYAN))
                         if player.lives <= 0:
                             running = False
+
+            if boss is None:
+                for e in enemies:
+                    if e.rect.colliderect(player.rect) and player.shield <= 0:
+                        player.lives -= 1
+                        enemies.remove(e)
+                        if player.lives <= 0:
+                            running = False
+                        break
+
+            screen.fill(BLACK)
+            draw_stars()
+            for p in particles: p.draw()
+            for b in bullets: b.draw()
+            for eb in enemy_bullets: eb.draw()
+            for pu in powerups: pu.draw()
+            if boss:
+                boss.draw()
+            else:
+                for e in enemies: e.draw()
+            player.draw()
+
+            hud = font.render(f"امتیاز: {score}   جون: {player.lives}   مرحله: {level}", True, WHITE)
+            screen.blit(hud, (10, 10))
+            if player.shield > 0:
+                screen.blit(font.render("سپر فعال", True, PURPLE), (10, 40))
+
+            pygame.display.flip()
+            clock.tick(60)
+
+        game_over_screen(score, win=False)
+
+
+if __name__ == "__main__":
+    main()
