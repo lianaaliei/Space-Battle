@@ -338,3 +338,50 @@ def main():
                     elif p.kind == "multi": player.multi = 300
                     elif p.kind == "life": player.lives += 1
                     powerups.remove(p)
+
+            for p in particles[:]:
+                p.update()
+                if p.life <= 0:
+                    particles.remove(p)
+
+            for b in bullets[:]:
+                hit = False
+                if boss:
+                    if b.rect.colliderect(boss.rect):
+                        boss.hp -= 1
+                        hit = True
+                        for _ in range(4):
+                            particles.append(Particle(b.x, b.y, PURPLE))
+                        if boss.hp <= 0:
+                            score += 500
+                            for _ in range(40):
+                                particles.append(Particle(boss.x + boss.w/2, boss.y + boss.h/2, PURPLE))
+                            boss = None
+                            level += 1
+                            enemies = spawn_wave(level)
+                else:
+                    for e in enemies[:]:
+                        if b.rect.colliderect(e.rect):
+                            e.hp -= 1
+                            hit = True
+                            for _ in range(6):
+                                particles.append(Particle(e.x, e.y, RED))
+                            if e.hp <= 0:
+                                score += 20 if e.kind == "basic" else 50
+                                if random.random() < 0.18:
+                                    kind = random.choice(["shield", "rapid", "multi", "life"])
+                                    powerups.append(PowerUp(e.x, e.y, kind))
+                                enemies.remove(e)
+                            break
+                if hit and b in bullets:
+                    bullets.remove(b)
+
+            for eb in enemy_bullets[:]:
+                if eb.rect.colliderect(player.rect):
+                    enemy_bullets.remove(eb)
+                    if player.shield <= 0:
+                        player.lives -= 1
+                        for _ in range(10):
+                            particles.append(Particle(player.x + player.w/2, player.y, CYAN))
+                        if player.lives <= 0:
+                            running = False
