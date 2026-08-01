@@ -7,10 +7,10 @@ pygame.init()
 
 WIDTH, HEIGHT = 480, 700
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("جنگ فضایی 🚀")
+pygame.display.set_caption("Space Battle🚀")
 clock = pygame.time.Clock()
 
-# --- رنگ‌ها ---
+
 BLACK = (8, 8, 20)
 WHITE = (240, 240, 240)
 CYAN = (60, 220, 255)
@@ -23,7 +23,7 @@ GRAY = (90, 90, 110)
 font = pygame.font.SysFont("arial", 24, bold=True)
 big_font = pygame.font.SysFont("arial", 48, bold=True)
 
-# --- پس‌زمینه ستاره‌ای ---
+
 stars = [[random.randint(0, WIDTH), random.randint(0, HEIGHT), random.uniform(0.5, 2.5)] for _ in range(90)]
 
 
@@ -41,7 +41,7 @@ def draw_stars():
         pygame.draw.circle(screen, WHITE, (int(s[0]), int(s[1])), size)
 
 
-# --- کلاس‌های بازی ---
+
 class Player:
     def __init__(self):
         self.w, self.h = 46, 40
@@ -225,10 +225,10 @@ def start_screen():
         screen.fill(BLACK)
         draw_stars()
         update_stars()
-        show_text_center("جنگ فضایی 🚀", big_font, CYAN, -80)
-        show_text_center("چپ/راست: حرکت    Space: شلیک", font, WHITE, -10)
-        show_text_center("پاورآپ‌ها رو بگیر و باس رو شکست بده!", font, YELLOW, 30)
-        show_text_center("برای شروع Space بزن", font, GREEN, 90)
+        show_text_center("Space Battle🚀", big_font, CYAN, -80)
+        show_text_center("Left/Right: Move  Space: Shoot", font, WHITE, -10)
+        show_text_center("Collect power-ups and defeat the boss!", font, YELLOW, 30)
+        show_text_center("Press Space to Start", font, GREEN, 90)
         pygame.display.flip()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -242,11 +242,11 @@ def game_over_screen(score, win):
     while True:
         screen.fill(BLACK)
         draw_stars()
-        title = "بردی! 🏆" if win else "باختی! 💥"
+        title = "You Win! 🏆" if win else "You Lose! 💥"
         color = GREEN if win else RED
         show_text_center(title, big_font, color, -40)
-        show_text_center(f"امتیاز: {score}", font, WHITE, 20)
-        show_text_center("Space برای شروع دوباره", font, YELLOW, 60)
+        show_text_center(f"Score: {score}", font, WHITE, 20)
+        show_text_center("Press Space to Start Again", font, YELLOW, 60)
         pygame.display.flip()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -407,10 +407,10 @@ def main():
                 for e in enemies: e.draw()
             player.draw()
 
-            hud = font.render(f"امتیاز: {score}   جون: {player.lives}   مرحله: {level}", True, WHITE)
+            hud = font.render(f"Score: {score}   Health: {player.lives}   Level: {level}", True, WHITE)
             screen.blit(hud, (10, 10))
             if player.shield > 0:
-                screen.blit(font.render("سپر فعال", True, PURPLE), (10, 40))
+                screen.blit(font.render("Shield Activated", True, PURPLE), (10, 40))
 
             pygame.display.flip()
             clock.tick(60)
